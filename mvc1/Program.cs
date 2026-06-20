@@ -34,15 +34,15 @@ namespace mvc1
 
             app.UseRouting();
 
-            RoleManager<IdentityRole> roleManager = app.Services.GetRequiredService<RoleManager<IdentityRole>>();
+            using var scope = app.Services.CreateScope();
+            var scopedProvider = scope.ServiceProvider;
+            var roleManager = scopedProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
             if (!await roleManager.RoleExistsAsync("Admin"))
-            {
                 await roleManager.CreateAsync(new IdentityRole("Admin"));
-            }
             if (!await roleManager.RoleExistsAsync("User"))
-            {
                 await roleManager.CreateAsync(new IdentityRole("User"));
-            }
+
             app.UseAuthentication();
             app.UseAuthorization();
 
